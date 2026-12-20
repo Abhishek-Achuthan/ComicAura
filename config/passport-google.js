@@ -7,13 +7,13 @@ passport.use(
         {
             clientID: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: "/auth/google/callback",
+            callbackURL: process.env.GOOGLE_REDIRECT_URI,
             scope: ["profile", "email"]
         },
         async (accessToken, refreshToken, profile, done) => {
             try {
                 let user = await User.findOne({ email: profile.emails[0].value });
-
+                
                 if (user) {
                     if (!user.socialLogin.isUsed) {
                         user.socialLogin.isUsed = true;
@@ -23,7 +23,7 @@ passport.use(
                     }
                     return done(null, user);
                 }
-   
+                
                 user = await User.create({
         
                     firstName: profile.name.givenName || '',
@@ -51,7 +51,7 @@ passport.serializeUser((user, done) => {
 passport.deserializeUser(async (id, done) => {
     try {
         const user = await User.findById(id);
-        done(null, id);
+        done(null, user);
     } catch (error) {
         done(error, null);
     }
