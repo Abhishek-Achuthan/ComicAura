@@ -614,7 +614,6 @@ const applyCoupon = async (req, res) => {
 };
 
 const paymentFailed = async (req, res) => {
-
     try {
         const orderId = req.params.orderId;
         const userId = req.session.userId;
@@ -622,32 +621,33 @@ const paymentFailed = async (req, res) => {
         if (!userId) {
             return res.redirect('/login');
         }
-        const order = await Order.findOne({ _id: orderId, userId: userId })
-        const user = await User.findOne({userId});
-   
 
-        order.paymentStatus = 'Failed';
-        await order.save();
+        const order = await Order.findOne({ _id: orderId, userId });
+        const user = await User.findById(userId);
+
         if (!order) {
-            
             return res.render('payment-failed', {
-                orderId: orderId,
+                orderId,
                 error: 'Order not found or unauthorized access',
                 user,
             });
         }
 
+        if (order.paymentStatus !== 'Paid') {
+            order.paymentStatus = 'Failed';
+            await order.save();
+        }
+
         res.render('payment-failed', {
-            orderId: orderId,
+            orderId,
             user
         });
     } catch (error) {
         console.error('Error in payment failed page:', error);
-        // Render the payment-failed page with a generic error message
         res.render('payment-failed', {
             orderId: req.params.orderId,
             error: 'An error occurred while processing your request',
-            user:req.session.user,
+            user: req.session.user,
         });
     }
 };
@@ -704,7 +704,7 @@ const updatePaymentStatus = async (req, res) => {
         const { status, error } = req.body;
         const userId = req.session.userId;
 
-        const order = await Order.findOne({ orderId, userId });
+        const order = await Order.findOne({ _id: orderId, userId });
         if (!order) {
             return res.status(404).json({
                 success: false,
