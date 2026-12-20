@@ -971,8 +971,14 @@ const getTopCategories = async (req, res) => {
 
 const logout = async (req, res) => {
     try {
-        req.session.userId = null;
-        res.redirect('/admin');
+        req.session.destroy((err) => {
+            if (err) {
+                console.error("Error during logout:", err);
+                return res.status(500).json({ message: "Logout failed" });
+            }
+            res.clearCookie('connect.sid');
+            res.redirect('/admin');
+        });
     } catch (error) {
         console.error("Error during logout:", error);
         res.status(500).json({ message: "Logout failed" });
