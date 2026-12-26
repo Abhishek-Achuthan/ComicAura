@@ -1164,3 +1164,50 @@ async function showErrorToast(message) {
         }
     });
 }
+
+async function setPassword(event) {
+    event.preventDefault();
+
+    try {
+        const form = document.getElementById('set-password-form');
+        if (!form) return;
+
+        const newPassword = form.newPassword.value;
+        const confirmPassword = form.confirmPassword.value;
+
+        if (!newPassword || !confirmPassword) {
+            showToast('error', 'Please fill in all fields');
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            showToast('error', 'Password must be at least 6 characters');
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            showToast('error', 'Passwords do not match');
+            return;
+        }
+
+        const response = await fetch('/profile/set-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword, confirmPassword })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Failed to set password');
+        }
+
+        form.reset();
+        showToast('success', data.message || 'Password set successfully');
+        setTimeout(() => window.location.reload(), 2000);
+
+    } catch (error) {
+        console.error('Error setting password:', error);
+        showToast('error', error.message || 'Failed to set password');
+    }
+}

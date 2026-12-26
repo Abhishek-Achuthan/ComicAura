@@ -275,7 +275,63 @@ const changePassword = async (req, res) => {
     }
 };
 
-async function sendVerificationEmail(email, otp) {
+const setPassword = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const { newPassword, confirmPassword } = req.body;
+
+        if (!newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'New password and confirm password are required'
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Passwords do not match'
+            });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 6 characters'
+            });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        if (!user.socialLogin || !user.socialLogin.isUsed) {
+            return res.status(400).json({
+                success: false,
+                message: 'Only social login accounts can use this option'
+            });
+        }
+
+        if (user.password) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password already set. Use Change Password instead.'
+            });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(newPassword, salt);
+        await user.save();
+
+        res.json({ success: true, message: 'Password set successfully. You can now log in with email and password.' });
+    } catch (error) {
+        console.error('Error setting password:', error);
+        res.status(500).json({ success: false, message: 'Failed to set password' });
+    }
+};
+
+
     try {
         const transporter = nodemailer.createTransport({
             service: "gmail",
@@ -705,6 +761,7 @@ module.exports = {
     updateAddress,
     deleteAddress,
     changePassword,
+    setPassword,
     sendEmailChangeOTP,
     changeEmail,
     initiateWalletAddMoney,
