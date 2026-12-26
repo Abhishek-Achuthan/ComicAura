@@ -509,6 +509,11 @@
                         <div class="card">
                             <div class="card-body">
                                 <h4>Security Settings</h4>
+                                <% if (user.socialLogin && user.socialLogin.isUsed) { %>
+                                    <div class="alert alert-info">
+                                        You signed in with <%= user.socialLogin.provider.charAt(0) + user.socialLogin.provider.slice(1).toLowerCase() %>. Password change is not available for social login accounts.
+                                    </div>
+                                <% } else { %>
                                 <form class="settings-form" id="password-change-form" onsubmit="changePassword(event)">
                                     <div class="mb-4">
                                         <h5>Change Password</h5>
@@ -527,6 +532,7 @@
                                         <button type="submit" class="btn btn-primary">Change Password</button>
                                     </div>
                                 </form>
+                                <% } %>
                             </div>
                         </div>
 

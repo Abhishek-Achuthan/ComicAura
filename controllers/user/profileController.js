@@ -36,18 +36,20 @@ const loadProfile = async (req, res) => {
         userObj.orderCount = totalOrders;
         userObj.wishlistCount = wishlist ? wishlist.products.length : 0;
         
+        const success = req.session.success;
+        const error = req.session.error;
+        delete req.session.success;
+        delete req.session.error;
+
         return res.render('profile', {
             title: "User Profile",
             user: userObj,
             wallet,
             addresses,
             wishlist,
-            success: req.session.success,
-            error: req.session.error
+            success,
+            error
         });
-
-        delete req.session.success;
-        delete req.session.error;
 
     } catch (error) {
         console.error('Error in loadProfile:', error);
@@ -234,12 +236,18 @@ const changePassword = async (req, res) => {
             });
         }
 
-    
         const user = await User.findById(userId);
         if (!user) {
             return res.status(404).json({
                 success: false,
                 message: 'User not found'
+            });
+        }
+
+        if (user.socialLogin && user.socialLogin.isUsed) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password change is not available for social login accounts'
             });
         }
 
@@ -256,7 +264,7 @@ const changePassword = async (req, res) => {
         user.password = hashedPassword;
         await user.save();
 
-        res.json({success: true,message: 'Password updated successfully'});
+        res.json({ success: true, message: 'Password updated successfully' });
 
     } catch (error) {
         console.error('Error changing password:', error);
