@@ -9,9 +9,7 @@ const Order = require("../../models/orderSchema");
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const bcrypt = require("bcrypt");
-const nodemailer = require("nodemailer");
-const env = require("dotenv").config();
-const debug = require("debug")("email-sender");
+const { sendEmail } = require("../../utils/emailService");
 
 const razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,
@@ -36,20 +34,18 @@ const loadProfile = async (req, res) => {
         userObj.orderCount = totalOrders;
         userObj.wishlistCount = wishlist ? wishlist.products.length : 0;
         
-        const success = req.session.success;
-        const error = req.session.error;
-        delete req.session.success;
-        delete req.session.error;
-
         return res.render('profile', {
             title: "User Profile",
             user: userObj,
             wallet,
             addresses,
             wishlist,
-            success,
-            error
+            success: req.session.success,
+            error: req.session.error
         });
+
+        delete req.session.success;
+        delete req.session.error;
 
     } catch (error) {
         console.error('Error in loadProfile:', error);
@@ -236,18 +232,12 @@ const changePassword = async (req, res) => {
             });
         }
 
+    
         const user = await User.findById(userId);
         if (!user) {
             return res.status(404).json({
                 success: false,
                 message: 'User not found'
-            });
-        }
-
-        if (user.socialLogin && user.socialLogin.isUsed) {
-            return res.status(400).json({
-                success: false,
-                message: 'Password change is not available for social login accounts'
             });
         }
 
@@ -264,7 +254,7 @@ const changePassword = async (req, res) => {
         user.password = hashedPassword;
         await user.save();
 
-        res.json({ success: true, message: 'Password updated successfully' });
+        res.json({success: true,message: 'Password updated successfully'});
 
     } catch (error) {
         console.error('Error changing password:', error);
@@ -275,84 +265,14 @@ const changePassword = async (req, res) => {
     }
 };
 
-const setPassword = async (req, res) => {
+async function sendVerificationEmail(email, otp) {
     try {
-        const userId = req.session.userId;
-        const { newPassword, confirmPassword } = req.body;
-
-        if (!newPassword || !confirmPassword) {
-            return res.status(400).json({
-                success: false,
-                message: 'New password and confirm password are required'
-            });
-        }
-
-        if (newPassword !== confirmPassword) {
-            return res.status(400).json({
-                success: false,
-                message: 'Passwords do not match'
-            });
-        }
-
-        if (newPassword.length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: 'Password must be at least 6 characters'
-            });
-        }
-
-        const user = await User.findById(userId);
-        if (!user) {
-            return res.status(404).json({ success: false, message: 'User not found' });
-        }
-
-        if (!user.socialLogin || !user.socialLogin.isUsed) {
-            return res.status(400).json({
-                success: false,
-                message: 'Only social login accounts can use this option'
-            });
-        }
-
-        if (user.password) {
-            return res.status(400).json({
-                success: false,
-                message: 'Password already set. Use Change Password instead.'
-            });
-        }
-
-        const salt = await bcrypt.genSalt(10);
-        user.password = await bcrypt.hash(newPassword, salt);
-        await user.save();
-
-        res.json({ success: true, message: 'Password set successfully. You can now log in with email and password.' });
-    } catch (error) {
-        console.error('Error setting password:', error);
-        res.status(500).json({ success: false, message: 'Failed to set password' });
-    }
-};
-
-
-    try {
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            port: 587,
-            secure: false,
-            requireTLS: true,
-            auth: {
-                user: process.env.NODEMAILER_EMAIL,
-                pass: process.env.NODEMAILER_PASS,
-            }
-        });
-
-        const info = await transporter.sendMail({
-            from: process.env.NODEMAILER_EMAIL,
+        return await sendEmail({
             to: email,
             subject: "Verify your email change",
             text: `Your OTP for email change is ${otp}`,
             html: `<b>Your OTP for email change is ${otp}</b>`
         });
-
-        return info.accepted.length > 0
 
     } catch (error) {
         console.error("Error sending the email", error);
@@ -761,7 +681,6 @@ module.exports = {
     updateAddress,
     deleteAddress,
     changePassword,
-    setPassword,
     sendEmailChangeOTP,
     changeEmail,
     initiateWalletAddMoney,
@@ -772,4 +691,4 @@ module.exports = {
     getOrders,
     getOrderDetails,
     updateProfile
-};  
+};

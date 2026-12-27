@@ -132,7 +132,6 @@ function updateCarouselButtons() {
 }
 
 // Export functions for use in other files
-let productsInCart = new Set();
 
 document.addEventListener('DOMContentLoaded', () => {
     toastr.options = {
