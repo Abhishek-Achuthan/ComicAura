@@ -712,18 +712,17 @@ async function retryPayment(orderId) {
                             });
                             window.location.href = `/order-success/${orderId}`;
                         } else {
-                            await updatePaymentStatus(orderId, 'Failed');
+                            await updatePaymentStatus(orderId, 'Failed', { code: 'VERIFICATION_REJECTED', description: verifyData.message || 'Server rejected verification' });
                             window.location.href = `/payment-failed/${orderId}`;
                         }
                     } catch (error) {
-                        console.error('Payment verification error:', error);
-                        await updatePaymentStatus(orderId, 'Failed');
+                        await updatePaymentStatus(orderId, 'Failed', { code: 'VERIFICATION_NETWORK_ERROR', description: String(error && error.message || error) });
                         window.location.href = `/payment-failed/${orderId}`;
                     }
                 },
                 modal: {
                     ondismiss: async function() {
-                        await updatePaymentStatus(orderId, 'Failed');
+                        await updatePaymentStatus(orderId, 'Failed', { code: 'MODAL_DISMISSED', description: 'User closed the Razorpay checkout modal' });
                         window.location.href = `/payment-failed/${orderId}`;
                     }
                 },
@@ -740,34 +739,34 @@ async function retryPayment(orderId) {
             const rzp = new Razorpay(options);
             
             rzp.on('payment.failed', async function(response) {
-                await updatePaymentStatus(orderId, 'Failed');
+                await updatePaymentStatus(orderId, 'Failed', response.error);
                 window.location.href = `/payment-failed/${orderId}`;
             });
             
             rzp.open();
         } else {
-            await updatePaymentStatus(orderId, 'Failed');
+            await updatePaymentStatus(orderId, 'Failed', { code: 'RETRY_ENDPOINT_REJECTED', description: data.message || 'Failed to retry payment' });
             window.location.href = `/payment-failed/${orderId}`;
         }
     } catch (error) {
         console.error('Error retrying payment:', error);
-        await updatePaymentStatus(orderId, 'Failed');
+        await updatePaymentStatus(orderId, 'Failed', { code: 'RETRY_NETWORK_ERROR', description: String(error && error.message || error) });
         window.location.href = `/payment-failed/${orderId}`;
     }
 }
 
-async function updatePaymentStatus(orderId, status) {
+async function updatePaymentStatus(orderId, status, error = null) {
     try {
-        const response = await fetch('/update-payment-status', {
+        const response = await fetch(`/update-payment-status/${orderId}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-                orderId,
-                status
-            })
+            body: JSON.stringify({ status, error })
         });
+        if (!response.ok) {
+            console.error('Failed to update payment status');
+        }
         return await response.json();
     } catch (error) {
         console.error('Error updating payment status:', error);

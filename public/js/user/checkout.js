@@ -172,18 +172,17 @@ async function placeOrder() {
                         if (verifyData.success) {
                             window.location.href = `/order-success/${data.orderId}`;
                         } else {
-                            await updatePaymentStatus(data.orderId, 'Failed');
+                            await updatePaymentStatus(data.orderId, 'Failed', { code: 'VERIFICATION_REJECTED', description: verifyData.message || 'Server rejected verification' });
                             window.location.href = `/payment-failed/${data.orderId}`;
                         }
                     } catch (error) {
-                        console.error('Payment verification error:', error);
-                        await updatePaymentStatus(data.orderId, 'Failed');
+                        await updatePaymentStatus(data.orderId, 'Failed', { code: 'VERIFICATION_NETWORK_ERROR', description: String(error && error.message || error) });
                         window.location.href = `/payment-failed/${data.orderId}`;
                     }
                 },
                 modal: {
                     ondismiss: async function() {
-                        await updatePaymentStatus(data.orderId, 'Failed');
+                        await updatePaymentStatus(data.orderId, 'Failed', { code: 'MODAL_DISMISSED', description: 'User closed the Razorpay checkout modal' });
                         window.location.href = `/payment-failed/${data.orderId}`;
                     }
                 },

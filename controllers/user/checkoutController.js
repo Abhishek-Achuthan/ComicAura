@@ -353,7 +353,6 @@ const verifyRazorpayPayment = async (req, res) => {
                 message: 'Payment verified successfully'
             });
         } else {
-      
             order.paymentStatus = 'Failed';
             await order.save();
             
@@ -712,8 +711,8 @@ const updatePaymentStatus = async (req, res) => {
             });
         }
 
-        // Update payment status
-        order.paymentStatus = status.toUpperCase();
+        // Normalize casing so 'Failed'/'failed'/'FAILED' all validate against the schema enum
+        order.paymentStatus = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
         
         // If there's an error, store it for reference
         if (error) {
@@ -722,7 +721,9 @@ const updatePaymentStatus = async (req, res) => {
                 description: error.description,
                 source: error.source,
                 step: error.step,
-                reason: error.reason
+                reason: error.reason,
+                raw: JSON.stringify(error),
+                loggedAt: new Date()
             };
         }
         

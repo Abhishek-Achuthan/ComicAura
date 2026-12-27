@@ -113,6 +113,10 @@ const orderSchema = new mongoose.Schema({
     razorpayPaymentId: {
         type: String
     },
+    paymentError: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    },
     orderDate: {
         type: Date,
         default: Date.now
