@@ -1,7 +1,6 @@
 const User = require("../../models/userSchema.js");
 const Product = require("../../models/productSchema.js");
 const Cart = require("../../models/cartSchema.js");
-const mongoose = require("../../config/database.js")
 
 const loadCart = async (req, res) => {
     try {
@@ -448,10 +447,35 @@ const removeFromCart = async(req,res) => {
     }
 }
 
+const addItem = async (req, res) => {
+    // Quantity-aware add: when a quantity >= 1 is provided, behave like add-with-quantity
+    const quantity = parseInt(req.body.quantity);
+    if (!isNaN(quantity) && quantity >= 1) {
+        req.body.quantity = quantity;
+        return addToCartWithQuantity(req, res);
+    }
+    return addToCart(req, res);
+};
+
+const updateItem = async (req, res) => {
+    // Route supplies the product id as a path param; existing handler expects it in the body
+    req.body.prodId = req.params.productId;
+    return updateCartQuantity(req, res);
+};
+
+const removeItem = async (req, res) => {
+    // Existing handler pulls by productId
+    req.body.cartItemId = req.params.productId;
+    return removeFromCart(req, res);
+};
+
 module.exports = {
     loadCart,
     addToCart,
     addToCartWithQuantity,
     updateCartQuantity,
     removeFromCart,
+    addItem,
+    updateItem,
+    removeItem,
 }

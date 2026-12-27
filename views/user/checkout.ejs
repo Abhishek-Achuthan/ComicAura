@@ -500,9 +500,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             $.ajax({
-                url: '/checkout/apply-coupon',
+                url: '/cart/coupon',
                 method: 'POST',
-                data: { couponCode },
+                data: JSON.stringify({ code: couponCode }),
+                contentType: 'application/json',
                 success: function(response) {
                     if (response.success) {
                         showToast(response.message, 'success');
@@ -530,8 +531,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Remove coupon
         function removeCoupon() {
             $.ajax({
-                url: '/checkout/remove-coupon',
-                method: 'POST',
+                url: '/cart/coupon',
+                method: 'DELETE',
                 success: function(response) {
                     if (response.success) {
                         showToast('Coupon removed successfully', 'success');

@@ -97,6 +97,17 @@ const wishlistController = {
         }
     },
 
+    addItem: async (req, res) => {
+        // Route supplies the product id as a path param; existing handler expects it in the body
+        req.body.productId = req.params.productId;
+        return module.exports.addToWishlist(req, res);
+    },
+
+    removeItem: async (req, res) => {
+        req.body.productId = req.params.productId;
+        return module.exports.removeFromWishlist(req, res);
+    },
+
     getWishlist: async (req, res) => {
         try {
             const userId = req.session.userId;

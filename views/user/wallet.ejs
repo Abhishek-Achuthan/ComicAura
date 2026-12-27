@@ -131,7 +131,7 @@ async function addMoney() {
     }
 
     try {
-        const response = await fetch('/wallet/add', {
+        const response = await fetch('/wallet/topup', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

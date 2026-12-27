@@ -85,7 +85,7 @@ verifyBtn.addEventListener('click', () => {
             }
         });
 
-        fetch('/verifyOtp', {
+        fetch('/verify-otp', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -149,7 +149,7 @@ resendLink.addEventListener('click', (e) => {
         }
     });
 
-    fetch('/resendOtp', {
+    fetch('/resend-otp', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'

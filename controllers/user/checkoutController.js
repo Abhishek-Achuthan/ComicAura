@@ -309,8 +309,9 @@ const verifyRazorpayPayment = async (req, res) => {
             razorpay_order_id,
             razorpay_payment_id,
             razorpay_signature,
-            orderId 
+            orderId: bodyOrderId
         } = req.body;
+        const orderId = req.params.orderId || bodyOrderId;
 
         let order;
         if (orderId) {

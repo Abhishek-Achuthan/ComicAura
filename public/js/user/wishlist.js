@@ -1,10 +1,11 @@
 async function toggleWishlist(productId, button) {
     try {
         const isInWishlist = button.classList.contains('active');
-        const endpoint = isInWishlist ? '/wishlist/remove' : '/wishlist/add';
+        const endpoint = `/wishlist/${productId}`;
+        const method = isInWishlist ? 'DELETE' : 'POST';
 
         const response = await fetch(endpoint, {
-            method: 'POST',
+            method,
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'

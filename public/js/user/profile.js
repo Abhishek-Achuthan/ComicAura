@@ -2,7 +2,7 @@
 let currentPage = 1;
 
 function loadOrders(page = 1) {
-    fetch(`/profile/orders?page=${page}`)
+    fetch(`/orders/data?page=${page}`)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
@@ -137,7 +137,7 @@ function generatePageNumbers(currentPage, totalPages) {
 // Function to view order details
 async function viewOrderDetails(orderId) {
     try {
-        const response = await fetch(`/api/orders/${orderId}`);
+        const response = await fetch(`/orders/${orderId}`);
         const data = await response.json();
 
         if (data.success) {
@@ -271,8 +271,8 @@ async function updateProfile(event) {
     }
 
     try {
-        const response = await fetch('/profile/update', {
-            method: 'POST',
+        const response = await fetch('/profile', {
+            method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -345,7 +345,7 @@ async function deleteAddress(addressId) {
             return;
         }
 
-        const response = await fetch(`/address/${addressId}`, {
+        const response = await fetch(`/addresses/${addressId}`, {
             method: 'DELETE'
         });
 
@@ -401,8 +401,8 @@ async function changePassword(event) {
             return;
         }
 
-        const response = await fetch('/profile/change-password', {
-            method: 'POST',
+        const response = await fetch('/profile/password', {
+            method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -587,7 +587,7 @@ document.addEventListener('DOMContentLoaded', function() {
             this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
 
             try {
-                const response = await fetch('/profile/send-email-otp', {
+                const response = await fetch('/profile/email-otp', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -656,8 +656,8 @@ document.addEventListener('DOMContentLoaded', function() {
             submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Changing...';
 
             try {
-                const response = await fetch('/profile/change-email', {
-                    method: 'POST',
+                const response = await fetch('/profile/email', {
+                    method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json'
                     },
@@ -712,7 +712,7 @@ async function addMoneyToWallet() {
 
     try {
         // Initiate Razorpay order
-        const response = await fetch('/initiate-wallet-payment', {
+        const response = await fetch('/wallet/topup/initiate', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -735,7 +735,7 @@ async function addMoneyToWallet() {
             order_id: data.order.id,
             handler: async function (response) {
                 try {
-                    const verifyResponse = await fetch('/verify-wallet-payment', {
+                    const verifyResponse = await fetch('/wallet/topup/verify', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -790,12 +790,11 @@ async function addMoneyToWallet() {
 
 async function removeFromWishlist(productId) {
     try {
-        const response = await fetch('/remove-from-wishlist', {
-            method: 'POST',
+        const response = await fetch(`/wishlist/${productId}`, {
+            method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ productId })
+            }
         });
 
         const data = await response.json();
@@ -825,7 +824,7 @@ async function removeFromWishlist(productId) {
 
 async function addToCart(productId) {
     try {
-        const response = await fetch('/cart/add', {
+        const response = await fetch('/cart/items', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -1002,7 +1001,7 @@ async function addAddress(event) {
         const isDefaultCb = document.getElementById('defaultAddress');
         data.isDefault = isDefaultCb.checked;
 
-        const response = await fetch("/addAddress", {
+        const response = await fetch("/addresses", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -1062,7 +1061,7 @@ async function updateAddress(event) {
             throw new Error("Address ID is missing");
         }
 
-        const response = await fetch(`/profile/${addressId}`, {
+        const response = await fetch(`/addresses/${addressId}`, {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json"

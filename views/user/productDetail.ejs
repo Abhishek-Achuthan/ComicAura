@@ -395,12 +395,11 @@
     });
     async function toggleWishlist(productId) {
     try {
-        const response = await fetch('/wishlist/add', {
+        const response = await fetch(`/wishlist/${productId}/toggle`, {
             method: 'POST',
             headers:{
                 'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({productId})
+            }
         });
 
         const result = await response.json();

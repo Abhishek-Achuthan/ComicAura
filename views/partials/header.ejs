@@ -69,10 +69,16 @@
                         <div class="user-dropdown-content" id="userDropdownContent">
                             <% if (user) { %>
                                 <a href="/profile"><i class="bi bi-person"></i>Profile</a>
-                                <a href="/order-history"><i class="bi bi-box-seam"></i>My Orders</a>
+                                <a href="/orders"><i class="bi bi-box-seam"></i>My Orders</a>
                                 <a href="/wishlist"><i class="bi bi-heart"></i>Wishlist</a>
                                 <div class="user-dropdown-divider"></div>
-                                <a href="/logout"><i class="bi bi-box-arrow-right"></i>Logout</a>
+<form action="/logout" method="POST" style="display:inline;margin:0;">
+    <button type="submit" style="all:unset;cursor:pointer;display:flex;width:100%;">
+        <a style="pointer-events:none;display:flex;">
+            <i class="bi bi-box-arrow-right"></i>Logout
+        </a>
+    </button>
+</form>
                             <% } else { %>
                                 <a href="/login"><i class="bi bi-box-arrow-in-right"></i>Login</a>
                                 <a href="/signup"><i class="bi bi-person-plus"></i>Sign Up</a>

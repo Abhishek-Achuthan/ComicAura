@@ -124,7 +124,7 @@ async function placeOrder() {
         placeOrderBtn.disabled = true;
         placeOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
 
-        const response = await fetch('/place-order', {
+        const response = await fetch('/orders', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -155,7 +155,7 @@ async function placeOrder() {
                 order_id: data.razorpayOrder.id,
                 handler: async function (response) {
                     try {
-                        const verifyResponse = await fetch('/verify-razorpay-payment', {
+                        const verifyResponse = await fetch(`/orders/${data.orderId}/verify-payment`, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -170,7 +170,7 @@ async function placeOrder() {
                         const verifyData = await verifyResponse.json();
 
                         if (verifyData.success) {
-                            window.location.href = `/order-success/${data.orderId}`;
+                            window.location.href = `/orders/${data.orderId}/success`;
                         } else {
                             await updatePaymentStatus(data.orderId, 'Failed', { code: 'VERIFICATION_REJECTED', description: verifyData.message || 'Server rejected verification' });
                             window.location.href = `/payment-failed/${data.orderId}`;
@@ -204,7 +204,7 @@ async function placeOrder() {
 
             rzp.open();
         } else {
-            window.location.href = `/order-success/${data.orderId}`;
+            window.location.href = `/orders/${data.orderId}/success`;
         }
     } catch (error) {
         console.error('Order placement error:', error);
@@ -217,8 +217,8 @@ async function placeOrder() {
 
 async function updatePaymentStatus(orderId, status, error = null) {
     try {
-        const response = await fetch(`/update-payment-status/${orderId}`, {
-            method: 'POST',
+        const response = await fetch(`/orders/${orderId}/payment-status`, {
+            method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json'
             },
@@ -272,7 +272,7 @@ async function addAddress(event) {
         data.isDefault = isDefaultCb.checked;
 
 
-        const response = await fetch("/addAddress", {
+        const response = await fetch("/addresses", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -362,7 +362,7 @@ async function updateAddress(event) {
         }
 
 
-        const response = await fetch(`/profile/${addressId}`, {
+        const response = await fetch(`/addresses/${addressId}`, {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json"
@@ -399,7 +399,7 @@ async function deleteAddress(addressId) {
         });
 
         if (confirmed.isConfirmed) {
-            const response = await fetch(`/address/${addressId}`, {
+            const response = await fetch(`/addresses/${addressId}`, {
                 method: 'DELETE'
             });
 
@@ -494,7 +494,7 @@ async function getAddresses() {
 
 async function applyCoupon(couponCode) {
     try {
-        const response = await fetch('/apply-coupon', {
+        const response = await fetch('/cart/coupon', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -603,8 +603,8 @@ async function applyCoupon(couponCode) {
 
 async function removeCoupon() {
     try {
-        const response = await fetch('/remove-coupon', {
-            method: 'POST',
+        const response = await fetch('/cart/coupon', {
+            method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json'

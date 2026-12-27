@@ -101,13 +101,14 @@
                         <% if (user) { %>
                             <a href="/profile">
                                 <i class="bi bi-person"></i>Profile</a>
-                            <a href="/order-history">
+                            <a href="/orders">
                                 <i class="bi bi-box-seam"></i>My Orders</a>
                             <a href="/wishlist">
                                 <i class="bi bi-heart"></i>Wishlist</a>
                             <div class="user-dropdown-divider"></div>
-                            <a href="/logout">
-                                <i class="bi bi-box-arrow-right"></i>Logout</a>
+                            <form action="/logout" method="POST" style="margin:0;">
+                                <button type="submit" class="logout-link">Logout</button>
+                            </form>
                         <% } else { %>
                             <a href="/login">
                                 <i class="bi bi-box-arrow-in-right"></i>Login</a>
@@ -382,12 +383,11 @@
                 button.addEventListener('click', async(event) => {
                     const cartItemId = button.dataset.id;
                     try {
-                        const response = await fetch('/removeFromCart', {
-                            method: 'POST',
+                        const response = await fetch(`/cart/items/${cartItemId}`, {
+                            method: 'DELETE',
                             headers: {
                                 'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({ cartItemId })
+                            }
                         });
 
                         const data = await response.json();
@@ -468,12 +468,12 @@
                     const quantityElement = this.parentElement.querySelector('.quantity');
 
                     try {
-                        const response = await fetch('/updateCartQuantity', {
-                            method: 'POST',
+                        const response = await fetch(`/cart/items/${prodId}`, {
+                            method: 'PATCH',
                             headers: {
                                 'Content-Type': 'application/json'
                             },
-                            body: JSON.stringify({ prodId, action })
+                            body: JSON.stringify({ action })
                         });
 
                         const data = await response.json();

@@ -72,7 +72,7 @@ async function addToCart(productId, button) {
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
 
         // Make API call
-        const response = await fetch('/cart/add', {
+        const response = await fetch('/cart/items', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId })
@@ -168,10 +168,10 @@ document.addEventListener('DOMContentLoaded', () => {
             this.disabled = true;
             
             try {
-                const response = await fetch('/updateCartQuantity', {
-                    method: 'POST',
+                const response = await fetch(`/cart/items/${productId}`, {
+                    method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prodId: productId, action })
+                    body: JSON.stringify({ action })
                 });
 
                 const data = await response.json();
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function addToCart(productId, button) {
     try {
-        const response = await fetch('/cart/add', {
+        const response = await fetch('/cart/items', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ productId })
@@ -271,10 +271,9 @@ function updateCarouselButtons() {
 
 async function removeFromCart(productId) {
     try {
-        const response = await fetch('/cart/remove', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ productId })
+        const response = await fetch(`/cart/items/${productId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
         });
 
         const data = await response.json();

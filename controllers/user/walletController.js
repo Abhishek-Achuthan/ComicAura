@@ -4,7 +4,7 @@ const Wallet = require('../../models/walletModel');
 const walletController = {
     getWalletDetails: async (req, res) => {
         try {
-            const userId = req.user._id;
+            const userId = req.session.userId;
             const wallet = await Wallet.getOrCreateWallet(userId);
             
             res.json({
@@ -23,7 +23,7 @@ const walletController = {
     addMoney: async (req, res) => {
         try {
             const { amount } = req.body;
-            const userId = req.user._id;
+            const userId = req.session.userId;
 
             if (!amount || amount <= 0) {
                 return res.status(400).json({ success: false, message: 'Invalid amount' });

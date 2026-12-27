@@ -31,7 +31,7 @@ async function addToCartWithQuantity(productId) {
             return;
         }
         
-        const response = await fetch('/addToCartWithQuantity', {
+        const response = await fetch('/cart/items', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

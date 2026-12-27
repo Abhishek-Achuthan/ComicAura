@@ -73,7 +73,7 @@
                             <button onclick="retryPayment('<%= orderId %>')" class="btn btn-retry">
                                 <i class="fas fa-redo"></i> Retry Payment
                             </button>
-                            <a href="/order-history" class="btn btn-view-orders">
+                            <a href="/orders" class="btn btn-view-orders">
                                 <i class="fas fa-list"></i> View Orders
                             </a>
                         </div>
@@ -88,7 +88,7 @@
 <script>
 async function retryPayment(orderId) {
     try {
-        const response = await fetch(`/retry-payment/${orderId}`, {
+        const response = await fetch(`/orders/${orderId}/retry-payment`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -110,7 +110,7 @@ async function retryPayment(orderId) {
             order_id: data.order.id,
             handler: async function (response) {
                 try {
-                    const verifyResponse = await fetch('/verify-razorpay-payment', {
+                    const verifyResponse = await fetch(`/orders/${orderId}/verify-payment`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -125,7 +125,7 @@ async function retryPayment(orderId) {
                     const verifyData = await verifyResponse.json();
 
                     if (verifyData.success) {
-                        window.location.href = `/order-success/${orderId}`;
+                        window.location.href = `/orders/${orderId}/success`;
                         } else {
                             await updatePaymentStatus(orderId, 'Failed', { code: 'VERIFICATION_REJECTED', description: verifyData.message || 'Server rejected verification' });
                             window.location.href = `/payment-failed/${orderId}`;
@@ -162,8 +162,8 @@ async function retryPayment(orderId) {
 
 async function updatePaymentStatus(orderId, status, error = null) {
     try {
-        const response = await fetch(`/update-payment-status/${orderId}`, {
-            method: 'POST',
+        const response = await fetch(`/orders/${orderId}/payment-status`, {
+            method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json'
             },

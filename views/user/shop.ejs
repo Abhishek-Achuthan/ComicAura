@@ -285,7 +285,7 @@
                 const newURL = `${window.location.pathname}${queryParams.toString() ? '?' + queryParams.toString() : ''}`;
                 window.history.pushState({}, '', newURL);
 
-                const response = await fetch(`/shop/filter?${queryParams.toString()}`);
+                const response = await fetch(`/shop/products?${queryParams.toString()}`);
                 const data = await response.json();
 
                 if (data.success) {

@@ -34,6 +34,9 @@ const loadProfile = async (req, res) => {
         userObj.orderCount = totalOrders;
         userObj.wishlistCount = wishlist ? wishlist.products.length : 0;
         
+        delete req.session.success;
+        delete req.session.error;
+
         return res.render('profile', {
             title: "User Profile",
             user: userObj,
@@ -44,8 +47,6 @@ const loadProfile = async (req, res) => {
             error: req.session.error
         });
 
-        delete req.session.success;
-        delete req.session.error;
 
     } catch (error) {
         console.error('Error in loadProfile:', error);
@@ -332,6 +333,7 @@ const changeEmail = async (req, res) => {
             });
         }
 
+
         if (Date.now() > req.session.emailChangeOTPExpiry) {
             delete req.session.emailChangeOTP;
             delete req.session.newEmail;
@@ -358,6 +360,12 @@ const changeEmail = async (req, res) => {
         }
 
         const user = await User.findById(userId);
+        if(!user.email)  {
+            return res.status(400).json({
+                success:false,
+                message:"Email Not found"
+            })
+        }
         user.email = newEmail;
         await user.save();
 
@@ -623,6 +631,43 @@ const getOrderDetails = async (req, res) => {
     }
 };
 
+const getAddresses = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const addressDoc = await Address.findOne({ userId });
+
+        res.json({
+            success: true,
+            addresses: addressDoc ? addressDoc.address : []
+        });
+    } catch (error) {
+        console.error('Error fetching addresses:', error);
+        res.status(500).json({ success: false, message: 'Failed to fetch addresses' });
+    }
+};
+
+const renderWalletPage = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+
+        const user = await User.findById(userId);
+        const wallet = await Wallet.getOrCreateWallet(userId);
+        const walletObj = wallet ? wallet.toObject() : { balance: 0, transactions: [] };
+
+        walletObj.transactions = (walletObj.transactions || [])
+            .slice()
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        res.render('wallet', {
+            user,
+            wallet: walletObj
+        });
+    } catch (error) {
+        console.error('Error loading wallet page:', error);
+        res.status(500).render('error', { message: 'Failed to load wallet' });
+    }
+};
+
 const updateProfile = async (req, res) => {
     try {
         const userId = req.session.userId;
@@ -677,6 +722,8 @@ const updateProfile = async (req, res) => {
 
 module.exports = {
     loadProfile,
+    renderWalletPage,
+    getAddresses,
     addAddress,
     updateAddress,
     deleteAddress,
