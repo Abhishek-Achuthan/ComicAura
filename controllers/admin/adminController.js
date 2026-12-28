@@ -6,6 +6,7 @@ const sharp = require("sharp");
 const bcrypt = require("bcrypt");
 const fs = require("fs");
 const { isAdmin } = require("../../middleware/adminAuth.js");
+const { uploadBufferToCloudinary, deleteImage } = require("../../config/cloudinary.js");
 
 const securePassword = async (password) => {
     try {
@@ -338,21 +339,12 @@ const addProduct = async (req, res) => {
             });
         }
 
-        const uploadDir = 'public/uploads/products';
-        if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
-        }
-
         const imagePromises = req.files.map(async file => {
-            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-            const filename = `${uniqueSuffix}-${file.originalname}`;
-            const imagePath = `/uploads/products/${filename}`;
-            
-            await sharp(file.buffer)
+            const buffer = await sharp(file.buffer)
                 .resize(800, 800, { fit: 'contain' })
-                .toFile(`public${imagePath}`);
-            
-            return imagePath;
+                .toBuffer();
+
+            return uploadBufferToCloudinary(buffer);
         });
 
         const imagePaths = await Promise.all(imagePromises);
@@ -450,11 +442,10 @@ const updateProduct = async (req, res) => {
 
         if (req.files && req.files.length > 0) {
             const uploadPromises = req.files.map(async (file) => {
-                const imagePath = `/uploads/products/${Date.now()}-${file.originalname}`;
-                await sharp(file.buffer)
+                const buffer = await sharp(file.buffer)
                     .resize(800, 800, { fit: 'cover' })
-                    .toFile(`./public${imagePath}`);
-                return imagePath;
+                    .toBuffer();
+                return uploadBufferToCloudinary(buffer);
             });
 
             const newImages = await Promise.all(uploadPromises);
@@ -512,10 +503,7 @@ const deleteProductImage = async (req, res) => {
         }
 
         product.images = product.images.filter(img => img !== imageUrl);
-        const imagePath = `public/${imageUrl}`;
-        if (fs.existsSync(imagePath)) {
-            fs.unlinkSync(imagePath);
-        }
+        await deleteImage(imageUrl);
 
         await product.save();
         res.json({ success: true, message: 'Image deleted successfully' });
