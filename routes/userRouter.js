@@ -20,6 +20,13 @@ router.use(cartMiddleware);
 
 router.get('/', userController.loadHomepage);
 router.get('/home', userAuth.isLoggedIn, userController.loadHomepage);
+router.get('/about', userController.loadAbout);
+router.get('/contact', userController.loadContact);
+router.post('/contact', userController.submitContact);
+router.get('/faq', userController.loadFaq);
+router.get('/shipping', userController.loadShipping);
+router.get('/terms', userController.loadTerms);
+router.get('/privacy', userController.loadPrivacy);
 router.get('/product/:id', userAuth.isLoggedIn, userController.loadProductDetails);
 router.get('/shop', userAuth.isLoggedIn, shopController.loadShop);
 router.get('/cart', userAuth.isLoggedIn, cartController.loadCart);

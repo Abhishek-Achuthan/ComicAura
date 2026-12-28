@@ -1,0 +1,193 @@
+.page-hero {
+    background: linear-gradient(135deg, #111111 0%, var(--background-dark) 100%);
+    padding: 3.5rem 0 2.5rem;
+    margin-top: 76px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.page-hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    letter-spacing: 1px;
+}
+
+.page-hero-subtitle {
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 620px;
+    margin: 0.75rem auto 0;
+    font-size: 1.05rem;
+}
+
+.page-section {
+    padding: 3.5rem 0;
+}
+
+.info-card {
+    background-color: var(--background-light);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 1.75rem;
+    height: 100%;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 107, 0, 0.45);
+}
+
+.info-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(255, 107, 0, 0.14);
+    color: var(--primary-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.info-card h3,
+.info-card h4 {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.info-card p {
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 0;
+    line-height: 1.65;
+}
+
+.story-card {
+    background-color: var(--background-light);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 2.25rem;
+}
+
+.story-card p {
+    color: rgba(255, 255, 255, 0.82);
+    line-height: 1.75;
+}
+
+.contact-form-card {
+    background-color: var(--background-light);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 2rem;
+}
+
+.contact-form-card .form-label {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+}
+
+.contact-form-card .form-control {
+    background-color: var(--background-dark);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text-color);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+}
+
+.contact-form-card .form-control::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.contact-form-card .form-control:focus {
+    background-color: var(--background-dark);
+    color: var(--text-color);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.2);
+}
+
+.btn-brand {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.75rem 1.75rem;
+    border-radius: 10px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-brand:hover,
+.btn-brand:focus {
+    background-color: #e55f00;
+    border-color: #e55f00;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.contact-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-detail-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.contact-detail-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background-color: rgba(255, 107, 0, 0.14);
+    color: var(--primary-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.faq-accordion .accordion-item {
+    background-color: var(--background-light);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px !important;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.faq-accordion .accordion-button {
+    background-color: var(--background-light);
+    color: var(--text-color);
+    font-weight: 600;
+    padding: 1.15rem 1.35rem;
+    box-shadow: none;
+}
+
+.faq-accordion .accordion-button:not(.collapsed) {
+    background-color: rgba(255, 107, 0, 0.12);
+    color: var(--primary-color);
+}
+
+.faq-accordion .accordion-button::after {
+    filter: invert(1);
+}
+
+.faq-accordion .accordion-body {
+    background-color: var(--background-light);
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.7;
+    padding: 0 1.35rem 1.25rem;
+}
+
+.policy-list {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.75;
+    padding-left: 1.25rem;
+}
+
+.policy-list li {
+    margin-bottom: 0.5rem;
+}

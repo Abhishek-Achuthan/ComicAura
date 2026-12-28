@@ -19,6 +19,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+const searchInput = document.getElementById('searchInput');
+
+document.addEventListener()
+
 // Order return functionality
 async function initiateReturn(orderId, event) {
     if (event) {

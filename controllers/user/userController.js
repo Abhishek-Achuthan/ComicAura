@@ -516,6 +516,63 @@ const resetPassword = async (req, res) => {
     }
 };
 
+const getSessionUser = async (req) => {
+    if (!req.session.userId) return null;
+    return User.findById(req.session.userId).lean();
+};
+
+const renderStaticPage = (view, pageTitle) => async (req, res) => {
+    try {
+        const user = await getSessionUser(req);
+        res.render(view, {
+            pageTitle,
+            pageCss: "pages",
+            user
+        });
+    } catch (error) {
+        console.error(`Error loading ${view} page:`, error);
+        res.status(500).render("error", { message: `Failed to load ${view} page` });
+    }
+};
+
+const loadAbout = renderStaticPage("about", "About Us - ComicAura");
+const loadContact = renderStaticPage("contact", "Contact Us - ComicAura");
+const loadFaq = renderStaticPage("faq", "FAQ - ComicAura");
+const loadShipping = renderStaticPage("shipping", "Shipping & Returns - ComicAura");
+const loadTerms = renderStaticPage("terms", "Terms & Conditions - ComicAura");
+const loadPrivacy = renderStaticPage("privacy", "Privacy Policy - ComicAura");
+
+const submitContact = async (req, res) => {
+    try {
+        const { name, email, subject, message } = req.body || {};
+        if (!name || !name.trim() || !email || !email.trim() || !subject || !subject.trim() || !message || !message.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Please fill in all required fields."
+            });
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Thank you for reaching out! We've received your message and will reply within 24 hours."
+        });
+    } catch (error) {
+        console.error("Error submitting contact form:", error);
+        res.status(500).json({
+            success: false,
+            message: "Something went wrong. Please try again later."
+        });
+    }
+};
+
 module.exports = {
     loadHomepage,
     loadSignUp,
@@ -531,4 +588,11 @@ module.exports = {
     forgotPassword,
     verifyResetOTP,
     resetPassword,
+    loadAbout,
+    loadContact,
+    loadFaq,
+    loadShipping,
+    loadTerms,
+    loadPrivacy,
+    submitContact,
 };

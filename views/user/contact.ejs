@@ -1,0 +1,192 @@
+<%- include('../partials/header') %>
+
+<header class="page-hero text-center">
+    <div class="container">
+        <h1 class="page-hero-title">Contact Us</h1>
+        <p class="page-hero-subtitle">
+            Have a question about an order, a product, or just want to say hello? Send us a message and our team will respond shortly.
+        </p>
+    </div>
+</header>
+
+<main class="page-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="info-card">
+                    <h2 class="h4 mb-3" style="color: var(--primary-color);">Get in Touch</h2>
+                    <p class="mb-3">
+                        Reach out through any of the channels below or fill out the form.
+                    </p>
+
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 mb-1">Store Address</h3>
+                            <p>1234 Anime Street, Tokyo, Japan 123456</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 mb-1">Phone</h3>
+                            <p>+1 (123) 456-7890</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 mb-1">Email</h3>
+                            <p>info@comicaura.com</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-detail-item">
+                        <div class="contact-detail-icon">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 mb-1">Support Hours</h3>
+                            <p>Monday – Saturday, 9:00 AM – 6:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="contact-form-card">
+                    <h2 class="h4 mb-4" style="color: var(--primary-color);">Send a Message</h2>
+                    <form id="contactForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contactName" class="form-label">Your Name</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="contactName"
+                                    name="name"
+                                    autocomplete="name"
+                                    placeholder="Enter your name"
+                                    value="<%= user ? [user.firstName, user.lastName].filter(Boolean).join(' ') : '' %>"
+                                    required
+                                >
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contactEmail" class="form-label">Email Address</label>
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="contactEmail"
+                                    name="email"
+                                    autocomplete="email"
+                                    placeholder="you@example.com"
+                                    value="<%= user && user.email ? user.email : '' %>"
+                                    required
+                                >
+                            </div>
+                            <div class="col-12">
+                                <label for="contactSubject" class="form-label">Subject</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="contactSubject"
+                                    name="subject"
+                                    placeholder="Order inquiry, product question, feedback..."
+                                    required
+                                >
+                            </div>
+                            <div class="col-12">
+                                <label for="contactMessage" class="form-label">Message</label>
+                                <textarea
+                                    class="form-control"
+                                    id="contactMessage"
+                                    name="message"
+                                    rows="5"
+                                    placeholder="How can we help you?"
+                                    required
+                                ></textarea>
+                            </div>
+                            <div class="col-12 pt-2">
+                                <button type="submit" class="btn btn-brand" id="contactSubmitBtn">
+                                    <i class="bi bi-send me-2"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.getElementById('contactForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form = e.currentTarget;
+        const submitBtn = document.getElementById('contactSubmitBtn');
+        const payload = {
+            name: form.name.value.trim(),
+            email: form.email.value.trim(),
+            subject: form.subject.value.trim(),
+            message: form.message.value.trim()
+        };
+
+        if (!payload.name || !payload.email || !payload.subject || !payload.message) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Missing Fields',
+                text: 'Please fill in all fields before sending your message.'
+            });
+            return;
+        }
+
+        submitBtn.disabled = true;
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sending...';
+
+        try {
+            const response = await fetch('/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Message Sent',
+                    text: data.message
+                });
+                form.subject.value = '';
+                form.message.value = '';
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Unable to Send',
+                    text: data.message || 'Please check your details and try again.'
+                });
+            }
+        } catch (err) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Network Error',
+                text: 'Could not send your message. Please try again.'
+            });
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

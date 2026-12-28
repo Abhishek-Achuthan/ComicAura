@@ -7,10 +7,13 @@
     
     <script>
         // Menu Aside Toggle
-        document.querySelector('.btn-aside-minimize').addEventListener('click', function() {
-            document.querySelector('body').classList.toggle('aside-mini');
-            document.querySelector('.screen-overlay').classList.toggle('show');
-        });
+        const asideMinimizeBtn = document.querySelector('.btn-aside-minimize');
+        if (asideMinimizeBtn) {
+            asideMinimizeBtn.addEventListener('click', function() {
+                document.querySelector('body').classList.toggle('aside-mini');
+                document.querySelector('.screen-overlay')?.classList.toggle('show');
+            });
+        }
 
         // Common admin functions
         function showToast(icon, title) {

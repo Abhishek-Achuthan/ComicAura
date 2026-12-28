@@ -20,32 +20,37 @@
         <nav class="mt-3">
             <ul class="nav flex-column">
                 <li class="nav-item">
-                    <a class="nav-link <%= currentPage === 'dashboard' ? 'active' : '' %>" href="/admin/dashboard">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>" href="/admin/dashboard">
                         <i class="fas fa-home"></i> Dashboard
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <%= currentPage === 'product' ? 'active' : '' %>" href="/admin/product">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'product' ? 'active' : '' %>" href="/admin/product">
                         <i class="fas fa-box"></i> Products
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <%= currentPage === 'user' ? 'active' : '' %>" href="/admin/user">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'user' ? 'active' : '' %>" href="/admin/user">
                         <i class="fas fa-users"></i> Users
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <%= currentPage === 'category' ? 'active' : '' %>" href="/admin/category">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'category' ? 'active' : '' %>" href="/admin/category">
                         <i class="fas fa-tags"></i> Categories
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <%= currentPage === 'orders' ? 'active' : '' %>" href="/admin/orders">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'orders' ? 'active' : '' %>" href="/admin/orders">
                         <i class="fas fa-shopping-cart"></i> Orders
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link <%= currentPage === 'sales' ? 'active' : '' %>" href="/admin/sales">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'coupons' ? 'active' : '' %>" href="/admin/coupons">
+                        <i class="fas fa-ticket-alt"></i> Coupons
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'sales' ? 'active' : '' %>" href="/admin/sales">
                         <i class="fas fa-chart-line"></i> Sales Report
                     </a>
                 </li>
